@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador da Reforma Tributária | ABRAVA · SINDRATAR-SP</title>
+<style>
+  :root{--azul:#0d2c4f;--azul2:#164a7c;--dourado:#c9a44a;--cinza:#f4f6f9;--verde:#1e7d4f;--laranja:#c9702a;--vermelho:#a93636;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;}
+  body{background:var(--cinza);color:#222;line-height:1.5;}
+  header{background:var(--azul);color:#fff;padding:28px 20px;text-align:center;}
+  header h1{font-size:1.5rem;font-weight:600;}
+  header p{color:#cfd9e5;margin-top:6px;font-size:.95rem;}
+  header .badge{display:inline-block;background:var(--dourado);color:var(--azul);font-weight:700;font-size:.75rem;padding:4px 12px;border-radius:20px;margin-bottom:10px;letter-spacing:.5px;}
+  .wrap{max-width:680px;margin:0 auto;padding:24px 16px 60px;}
+  .card{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:24px;margin-bottom:18px;}
+  label{display:block;font-weight:600;margin:16px 0 6px;font-size:.95rem;}
+  input[type=text]{width:100%;padding:11px;border:1px solid #c9d3de;border-radius:8px;font-size:1rem;}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;}
+  .opts button{flex:1 1 45%;padding:11px 8px;border:1.5px solid #c9d3de;border-radius:8px;background:#fff;cursor:pointer;font-size:.92rem;}
+  .opts button.sel{border-color:var(--azul2);background:#e8f0f9;font-weight:600;}
+  .btn{display:block;width:100%;margin-top:22px;padding:14px;background:var(--azul);color:#fff;border:none;border-radius:8px;font-size:1.05rem;font-weight:600;cursor:pointer;}
+  .btn:hover{background:var(--azul2);}
+  .btn-gold{background:var(--dourado);color:var(--azul);}
+  #resultado{display:none;}
+  .verdict{text-align:center;padding:14px;border-radius:10px;font-size:1.1rem;font-weight:700;margin-bottom:14px;}
+  .v-alto{background:#fdf1f1;color:var(--vermelho);border:1px solid #e5b9b9;}
+  .v-medio{background:#fdf6ec;color:var(--laranja);border:1px solid #e8cfa8;}
+  .v-baixo{background:#eef7f1;color:var(--verde);border:1px solid #b7dcc6;}
+  .op{border-left:4px solid var(--dourado);background:#faf7ef;padding:12px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:.93rem;}
+  .op b{color:var(--azul);}
+  .timeline{display:flex;gap:6px;margin:16px 0;}
+  .tl{flex:1;text-align:center;font-size:.72rem;background:#e8f0f9;border-radius:6px;padding:8px 4px;}
+  .tl b{display:block;font-size:.9rem;color:var(--azul);}
+  .tl.hot{background:var(--azul);color:#fff;} .tl.hot b{color:var(--dourado);}
+  .disc{font-size:.78rem;color:#777;margin-top:16px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">BENEFÍCIO EXCLUSIVO ASSOCIADOS ABRAVA · SINDRATAR-SP</div>
+  <h1>Sua empresa está pronta para a Reforma Tributária?</h1>
+  <p>Simulador de impacto CBS/IBS · 2 minutos · Confidencial</p>
+</header>
+<div class="wrap">
+  <div class="card" id="form">
+    <label>Regime tributário atual</label>
+    <div class="opts" data-k="regime">
+      <button data-v="real">Lucro Real</button>
+      <button data-v="presumido">Lucro Presumido</button>
+      <button data-v="simples">Simples Nacional</button>
+    </div>
+    <label>Quanto das suas vendas vai para outras empresas (B2B)?</label>
+    <div class="opts" data-k="b2b">
+      <button data-v="alto">Mais de 70%</button>
+      <button data-v="medio">Entre 30% e 70%</button>
+      <button data-v="baixo">Menos de 30%</button>
+    </div>
+    <label>Seus principais clientes PJ estão no Lucro Real ou Presumido (regime regular)?</label>
+    <div class="opts" data-k="clireg">
+      <button data-v="sim">Sim, a maioria</button>
+      <button data-v="nao">Não / Não sei</button>
+    </div>
+    <label>Sua margem depende de créditos das compras (materiais, equipamentos, insumos)?</label>
+    <div class="opts" data-k="cred">
+      <button data-v="sim">Sim, compro muito com imposto embutido</button>
+      <button data-v="nao">Pouco / atividade essencialmente de mão de obra</button>
+    </div>
+    <label>Sua empresa já emite documentos fiscais com os campos de CBS/IBS da fase de testes 2026?</label>
+    <div class="opts" data-k="teste">
+      <button data-v="sim">Sim</button>
+      <button data-v="nao">Não / Não sei</button>
+    </div>
+    <button class="btn" onclick="calcular()">Ver meu resultado</button>
+  </div>
+
+  <div class="card" id="resultado">
+    <div class="verdict" id="verdict"></div>
+    <div class="timeline">
+      <div class="tl"><b>2026</b>Fase-teste<br>CBS 0,9% + IBS 0,1%</div>
+      <div class="tl hot"><b>set/2026</b>Decisão do<br>Simples híbrido</div>
+      <div class="tl"><b>2027</b>CBS integral<br>fim do PIS/COFINS</div>
+      <div class="tl"><b>2029–33</b>Transição<br>ICMS/ISS → IBS</div>
+    </div>
+    <div id="ops"></div>
+    <label>Seu nome</label><input type="text" id="nome" placeholder="Nome e empresa">
+    <button class="btn btn-gold" onclick="enviar()">Solicitar avaliação gratuita de adequação →</button>
+    <p class="disc">Resultado preliminar e estimativo com base na LC 214/2025 e nas respostas informadas. Não constitui parecer jurídico. A definição de regime e adequações depende de análise individualizada. Rosenthal e Sarfatis Metta Advogados — atuação no setor AVAC-R há mais de 20 anos. Avaliação sem custo inicial.</p>
+  </div>
+</div>
+<script>
+const R={};
+document.querySelectorAll('.opts').forEach(g=>{
+  g.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    g.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel');R[g.dataset.k]=b.dataset.v;
+  });
+});
+function calcular(){
+  if(['regime','b2b','clireg','cred','teste'].some(k=>!R[k])){alert('Responda todas as perguntas.');return;}
+  let ops=[],risco=0;
+  if(R.teste==='nao'){risco+=2;ops.push('<b>Adequação imediata (2026):</b> desde janeiro os documentos fiscais devem contemplar os campos de CBS (0,9%) e IBS (0,1%) da fase-teste. Quem não se adaptar agora chega despreparado à cobrança integral da CBS em 2027.');}
+  if(R.regime==='simples'){
+    if(R.b2b!=='baixo'&&R.clireg==='sim'){risco+=3;
+      ops.push('<b>Regime híbrido do Simples — decisão até setembro/2026:</b> vendendo para empresas do regime regular, permanecer 100% no DAS significa gerar ao seu cliente apenas o crédito reduzido do valor recolhido no DAS (art. 47, LC 214/2025) — muito inferior ao crédito cheio que o concorrente no regime híbrido oferece. Essa diferença entra na conta do seu cliente na hora de escolher fornecedor. A decisão exige simulação numérica caso a caso.');
+    } else {
+      ops.push('<b>Simples com foco B2C:</b> o regime unificado tende a permanecer vantajoso, mas a comunicação de setembro/2026 ainda é obrigatória avaliar. Um erro de opção só se corrige no exercício seguinte.');
+    }
+    ops.push('<b>Sublimites e Fator R</b> continuam valendo na transição — a revisão de enquadramento pode reduzir a alíquota efetiva já em 2026, antes de qualquer efeito da reforma.');
+  }
+  if(R.regime==='presumido'){
+    risco+=2;
+    ops.push('<b>O Presumido é o regime mais impactado pela reforma:</b> a CBS não terá sistemática "presumida". Em 2027, empresas de serviço no Presumido perdem a alíquota reduzida de PIS/COFINS (3,65%) e passam ao débito/crédito integral. Quem tem pouca compra creditável (mão de obra intensiva) tende a pagar mais — a janela 2026 é o momento de replanejar o regime.');
+    if(R.cred==='nao')risco+=1;
+  }
+  if(R.regime==='real'){
+    ops.push('<b>Crédito amplo:</b> no novo sistema o crédito é financeiro e amplo — mapeamento de fornecedores (quem gera crédito × quem não gera) vira decisão de margem. Fornecedores no Simples não-híbrido encarecem sua cadeia.');
+    if(R.cred==='sim')ops.push('<b>Split payment e fluxo de caixa:</b> o recolhimento na liquidação financeira muda o capital de giro. Contratos de longo prazo (instalação, manutenção contratual) precisam de cláusula de reequilíbrio para a transição 2027–2033.');
+  }
+  if(R.b2b!=='baixo'&&R.regime!=='simples')ops.push('<b>Revisão de contratos B2B:</b> contratos vigentes que atravessam 2027 precisam prever a substituição de PIS/COFINS/ICMS/ISS por CBS/IBS — sem cláusula, a discussão do preço vira litígio com o cliente.');
+  const v=document.getElementById('verdict');
+  if(risco>=4){v.textContent='⚠ ADEQUAÇÃO URGENTE — sua empresa tem decisões com prazo em 2026';v.className='verdict v-alto';}
+  else if(risco>=2){v.textContent='ATENÇÃO — há pontos de adequação relevantes antes de 2027';v.className='verdict v-medio';}
+  else{v.textContent='SITUAÇÃO CONFORTÁVEL — mas há oportunidades de se antecipar';v.className='verdict v-baixo';}
+  document.getElementById('ops').innerHTML=ops.map(o=>`<div class="op">${o}</div>`).join('');
+  document.getElementById('form').style.display='none';
+  document.getElementById('resultado').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function enviar(){
+  const nome=document.getElementById('nome').value||'(não informado)';
+  const corpo=`Olá, participei do evento ABRAVA/SINDRATAR-SP e usei o simulador da reforma.%0D%0A%0D%0ANome/Empresa: ${encodeURIComponent(nome)}%0D%0ARegime: ${R.regime}%0D%0AVendas B2B: ${R.b2b}%0D%0AClientes no regime regular: ${R.clireg}%0D%0ADependência de créditos: ${R.cred}%0D%0AEmite campos CBS/IBS 2026: ${R.teste}%0D%0A%0D%0AGostaria de agendar a avaliação de adequação à reforma.`;
+  location.href=`mailto:lucas@rosenthal.com.br?subject=${encodeURIComponent('Simulador Reforma Tributária — Evento ABRAVA/SINDRATAR')}&body=${corpo}`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico de Créditos Tributários | ABRAVA · SINDRATAR-SP</title>
+<style>
+  :root{--azul:#0d2c4f;--azul2:#164a7c;--dourado:#c9a44a;--cinza:#f4f6f9;--verde:#1e7d4f;--laranja:#c9702a;--vermelho:#a93636;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;}
+  body{background:var(--cinza);color:#222;line-height:1.5;}
+  header{background:var(--azul);color:#fff;padding:28px 20px;text-align:center;}
+  header h1{font-size:1.5rem;font-weight:600;}
+  header p{color:#cfd9e5;margin-top:6px;font-size:.95rem;}
+  header .badge{display:inline-block;background:var(--dourado);color:var(--azul);font-weight:700;font-size:.75rem;padding:4px 12px;border-radius:20px;margin-bottom:10px;letter-spacing:.5px;}
+  .wrap{max-width:680px;margin:0 auto;padding:24px 16px 60px;}
+  .card{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:24px;margin-bottom:18px;}
+  label{display:block;font-weight:600;margin:16px 0 6px;font-size:.95rem;}
+  select,input[type=text]{width:100%;padding:11px;border:1px solid #c9d3de;border-radius:8px;font-size:1rem;background:#fff;}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;}
+  .opts button{flex:1 1 45%;padding:11px 8px;border:1.5px solid #c9d3de;border-radius:8px;background:#fff;cursor:pointer;font-size:.92rem;}
+  .opts button.sel{border-color:var(--azul2);background:#e8f0f9;font-weight:600;}
+  .btn{display:block;width:100%;margin-top:22px;padding:14px;background:var(--azul);color:#fff;border:none;border-radius:8px;font-size:1.05rem;font-weight:600;cursor:pointer;}
+  .btn:hover{background:var(--azul2);}
+  .btn-gold{background:var(--dourado);color:var(--azul);}
+  #resultado{display:none;}
+  .score{text-align:center;padding:18px 0 8px;}
+  .score .nivel{font-size:1.6rem;font-weight:800;}
+  .alto{color:var(--verde);} .medio{color:var(--laranja);} .baixo{color:var(--azul2);}
+  .faixa{text-align:center;font-size:1.15rem;margin:6px 0 14px;}
+  .faixa strong{font-size:1.5rem;color:var(--azul);}
+  .op{border-left:4px solid var(--dourado);background:#faf7ef;padding:12px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:.93rem;}
+  .op b{color:var(--azul);}
+  .disc{font-size:.78rem;color:#777;margin-top:16px;}
+  .prazo{background:#fdf1f1;border:1px solid #e5b9b9;color:var(--vermelho);padding:10px 14px;border-radius:8px;font-size:.9rem;margin-top:14px;text-align:center;font-weight:600;}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">BENEFÍCIO EXCLUSIVO ASSOCIADOS ABRAVA · SINDRATAR-SP</div>
+  <h1>Sua empresa tem créditos tributários a recuperar?</h1>
+  <p>Diagnóstico preliminar em 2 minutos · Confidencial · Sem compromisso</p>
+</header>
+<div class="wrap">
+  <div class="card" id="form">
+    <label>Regime tributário</label>
+    <div class="opts" data-k="regime">
+      <button data-v="real">Lucro Real</button>
+      <button data-v="presumido">Lucro Presumido</button>
+      <button data-v="simples">Simples Nacional</button>
+      <button data-v="naosei">Não sei informar</button>
+    </div>
+    <label>Atividade principal</label>
+    <div class="opts" data-k="atividade">
+      <button data-v="industria">Indústria / Fabricação</button>
+      <button data-v="instalacao">Instalação / Manutenção</button>
+      <button data-v="comercio">Comércio / Revenda</button>
+      <button data-v="misto">Misto / Engenharia</button>
+    </div>
+    <label>Faturamento anual aproximado</label>
+    <div class="opts" data-k="fat">
+      <button data-v="1">Até R$ 4,8 mi</button>
+      <button data-v="10">R$ 4,8 a 20 mi</button>
+      <button data-v="40">R$ 20 a 78 mi</button>
+      <button data-v="100">Acima de R$ 78 mi</button>
+    </div>
+    <label>Sua empresa sofre retenções na fonte (INSS 11%, IRRF, CSRF) ao prestar serviços para outras empresas?</label>
+    <div class="opts" data-k="ret">
+      <button data-v="sim">Sim</button><button data-v="nao">Não / Não sei</button>
+    </div>
+    <label>Revende ou fatura equipamentos/peças sujeitos a ICMS-ST?</label>
+    <div class="opts" data-k="st">
+      <button data-v="sim">Sim</button><button data-v="nao">Não / Não sei</button>
+    </div>
+    <label>Nos contratos de instalação, o material é fornecido pela sua empresa?</label>
+    <div class="opts" data-k="material">
+      <button data-v="sim">Sim</button><button data-v="nao">Não / Não se aplica</button>
+    </div>
+    <label>Sua empresa já fez revisão fiscal dos últimos 5 anos?</label>
+    <div class="opts" data-k="revisao">
+      <button data-v="nao">Nunca / Há mais de 3 anos</button><button data-v="sim">Sim, recentemente</button>
+    </div>
+    <button class="btn" onclick="calcular()">Ver meu diagnóstico</button>
+  </div>
+
+  <div class="card" id="resultado">
+    <div class="score"><div>Potencial de recuperação:</div><div class="nivel" id="nivel"></div></div>
+    <div class="faixa" id="faixa"></div>
+    <div id="ops"></div>
+    <div class="prazo">⏳ Atenção: créditos prescrevem em 5 anos. Cada mês sem revisão é crédito perdido em definitivo (art. 168, I, CTN).</div>
+    <label>Seu nome</label><input type="text" id="nome" placeholder="Nome e empresa">
+    <button class="btn btn-gold" onclick="enviar()">Solicitar análise gratuita e confidencial →</button>
+    <p class="disc">Diagnóstico preliminar e estimativo, baseado exclusivamente nas respostas informadas. Não constitui parecer jurídico. A confirmação de créditos depende de análise documental individualizada. Rosenthal e Sarfatis Metta Advogados — atuação no setor AVAC-R há mais de 20 anos. Análise sem custo inicial; remuneração exclusivamente sobre êxito.</p>
+  </div>
+</div>
+<script>
+const R={};
+document.querySelectorAll('.opts').forEach(g=>{
+  g.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    g.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel');R[g.dataset.k]=b.dataset.v;
+  });
+});
+let OPS=[];
+function calcular(){
+  const need=['regime','atividade','fat','ret','st','material','revisao'];
+  if(need.some(k=>!R[k])){alert('Responda todas as perguntas para gerar o diagnóstico.');return;}
+  let pts=0;OPS=[];
+  const fat=+R.fat;
+  if(R.revisao==='nao')pts+=2;
+  if(R.regime==='real'){
+    pts+=3;
+    OPS.push('<b>Exclusão do ICMS da base de PIS/COFINS (Tema 69/STF)</b> — direito consolidado; verificar se os últimos 5 anos foram integralmente aproveitados.');
+    OPS.push('<b>Créditos de PIS/COFINS sobre insumos</b> pelo critério da essencialidade (REsp 1.221.170/STJ): frete, energia, EPI, manutenção — normalmente subaproveitados.');
+    OPS.push('<b>INSS patronal sobre verbas indenizatórias</b> (aviso prévio indenizado, 15 primeiros dias de afastamento).');
+    OPS.push('<b>Teses em julgamento no STF/STJ em 2026</b> (ISS e ICMS-ST na base de PIS/COFINS) — quem ajuíza antes da modulação preserva o passado.');
+  }
+  if(R.regime==='presumido'){
+    pts+=2;
+    OPS.push('<b>Retenções na fonte não compensadas</b> (IRRF, CSRF 4,65%) — valores já pagos que frequentemente ficam parados.');
+    if(R.material==='sim'&&(R.atividade==='instalacao'||R.atividade==='misto')){
+      pts+=2;
+      OPS.push('<b>Presunção de 8%/12% para empreitada de instalação com fornecimento de materiais</b> (equiparação à construção civil) — em vez de 32%. Pode reduzir IRPJ/CSLL em mais de 60% e gerar recuperação dos últimos 5 anos.');
+    }
+  }
+  if(R.regime==='simples'){
+    pts+=1;
+    if(R.st==='sim'){pts+=2;OPS.push('<b>Segregação de receitas monofásicas/ST no PGDAS-D</b> — revendas frequentemente pagam PIS/COFINS/ICMS em duplicidade dentro do DAS. Recuperação administrativa.');}
+    if(R.atividade==='instalacao'||R.atividade==='misto')OPS.push('<b>Fator R</b> — folha ≥ 28% da receita pode migrar do Anexo V para o Anexo III (alíquota inicial cai de 15,5% para 6%).');
+    OPS.push('<b>Regime híbrido da reforma (LC 214/2025)</b> — quem vende para PJ precisa decidir até setembro/2026 se apura CBS/IBS fora do DAS para gerar crédito ao cliente.');
+  }
+  if(R.regime==='naosei'){pts+=1;OPS.push('<b>Enquadramento de regime</b> — a própria escolha do regime pode estar custando caro; a comparação Real × Presumido × Simples é o primeiro passo da revisão.');}
+  if(R.ret==='sim'){pts+=2;OPS.push('<b>Retenção de 11% de INSS</b> — instalação/manutenção de sistemas centrais é equiparada à construção civil; há retenções indevidas em contratos sem cessão de mão de obra e créditos acumulados sem pedido de ressarcimento.');}
+  if(R.st==='sim'&&R.regime!=='simples'){pts+=1;OPS.push('<b>Ressarcimento de ICMS-ST</b> — quando a base presumida supera o preço efetivo de venda (SP: sistemática da Portaria CAT/SRE).');}
+  if(R.atividade==='industria'){pts+=1;OPS.push('<b>Revisão de classificação fiscal (NCM)</b> de equipamentos e partes — IPI e Imposto de Importação pagos a maior.');}
+  // faixas estimativas conservadoras: % do faturamento acumulado em 5 anos
+  const base={1:4.8,10:12,40:49,100:120}[R.fat]; // R$ mi/ano midpoint aprox.
+  let pMin,pMax;
+  if(pts>=6){pMin=.01;pMax=.03;}else if(pts>=4){pMin=.005;pMax=.02;}else{pMin=.002;pMax=.01;}
+  const vMin=(base*5*pMin).toFixed(1),vMax=(base*5*pMax).toFixed(1);
+  const nv=document.getElementById('nivel');
+  if(pts>=6){nv.textContent='ALTO';nv.className='nivel alto';}
+  else if(pts>=4){nv.textContent='MÉDIO';nv.className='nivel medio';}
+  else{nv.textContent='A INVESTIGAR';nv.className='nivel baixo';}
+  document.getElementById('faixa').innerHTML=`Faixa estimada (últimos 5 anos): <strong>R$ ${vMin} mi a R$ ${vMax} mi</strong>`;
+  document.getElementById('ops').innerHTML=OPS.map(o=>`<div class="op">${o}</div>`).join('');
+  document.getElementById('form').style.display='none';
+  document.getElementById('resultado').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function enviar(){
+  const nome=document.getElementById('nome').value||'(não informado)';
+  const corpo=`Olá, participei do evento ABRAVA/SINDRATAR-SP e fiz o diagnóstico de créditos.%0D%0A%0D%0ANome/Empresa: ${encodeURIComponent(nome)}%0D%0ARegime: ${R.regime}%0D%0AAtividade: ${R.atividade}%0D%0AFaturamento (faixa): ${R.fat} mi%0D%0ASofre retenções: ${R.ret}%0D%0AICMS-ST: ${R.st}%0D%0AFornece material na instalação: ${R.material}%0D%0AÚltima revisão fiscal: ${R.revisao}%0D%0A%0D%0AGostaria de agendar a análise gratuita e confidencial.`;
+  location.href=`mailto:lucas@rosenthal.com.br?subject=${encodeURIComponent('Diagnóstico de Créditos — Evento ABRAVA/SINDRATAR')}&body=${corpo}`;
+}
+</script>
+</body>
+</html>
